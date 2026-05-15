@@ -1,0 +1,111 @@
+@model IEnumerable<Lab05_LinQ_EF.Models.CategoryStatViewModel>
+
+@{
+    ViewData["Title"] = "Thống kê sản phẩm theo danh mục";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-info">📊 Thống kê sản phẩm theo danh mục</h2>
+        <a asp-action="Index" class="btn btn-secondary">↩ Quay lại danh sách</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Chưa có dữ liệu để thống kê.</div>
+    }
+    else
+    {
+        @* Cards tổng quan *@
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary shadow">
+                    <div class="card-body text-center">
+                        <h5>📁 Số danh mục</h5>
+                        <h2 class="fw-bold">@Model.Count()</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success shadow">
+                    <div class="card-body text-center">
+                        <h5>📦 Tổng sản phẩm</h5>
+                        <h2 class="fw-bold">@Model.Sum(s => s.Count)</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning shadow">
+                    <div class="card-body text-center">
+                        <h5>💰 Giá cao nhất</h5>
+                        <h4 class="fw-bold">@Model.Max(s => s.MaxPrice).ToString("N0") đ</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger shadow">
+                    <div class="card-body text-center">
+                        <h5>💵 Tổng giá trị</h5>
+                        <h4 class="fw-bold">@Model.Sum(s => s.TotalPrice).ToString("N0") đ</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Bảng thống kê chi tiết *@
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Chi tiết theo danh mục</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên danh mục</th>
+                            <th class="text-center">Số lượng SP</th>
+                            <th class="text-end">Giá lớn nhất</th>
+                            <th class="text-end">Giá nhỏ nhất</th>
+                            <th class="text-end">Giá trung bình</th>
+                            <th class="text-end">Tổng giá trị</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var stat in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-info text-dark fs-6">@stat.CategoryName</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary">@stat.Count</span>
+                                </td>
+                                <td class="text-end text-success fw-semibold">
+                                    @stat.MaxPrice.ToString("N0") VNĐ
+                                </td>
+                                <td class="text-end text-danger fw-semibold">
+                                    @stat.MinPrice.ToString("N0") VNĐ
+                                </td>
+                                <td class="text-end text-primary">
+                                    @stat.AvgPrice.ToString("N0") VNĐ
+                                </td>
+                                <td class="text-end fw-bold">
+                                    @stat.TotalPrice.ToString("N0") VNĐ
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-secondary fw-bold">
+                        <tr>
+                            <td>Tổng cộng</td>
+                            <td class="text-center">@Model.Sum(s => s.Count)</td>
+                            <td class="text-end">@Model.Max(s => s.MaxPrice).ToString("N0") VNĐ</td>
+                            <td class="text-end">@Model.Min(s => s.MinPrice).ToString("N0") VNĐ</td>
+                            <td class="text-end">@Model.Average(s => s.AvgPrice).ToString("N0") VNĐ</td>
+                            <td class="text-end">@Model.Sum(s => s.TotalPrice).ToString("N0") VNĐ</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+</div>
